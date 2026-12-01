@@ -1,7 +1,6 @@
 import type { DailySaleRow, DailySalesResponse } from '@/lib/types/reports';
 
 export const DEFAULT_MONTHS_BACK = 3;
-export const MAX_BOOK_LANG_COMBOS = 10;
 
 export function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -57,21 +56,17 @@ export const fmtUSD = (n: number) =>
     maximumFractionDigits: 0,
   }).format(n);
 
-export const fmtNum = (n: number) => new Intl.NumberFormat('en-US').format(n);
-
 export type DimKey =
   | 'bookTitle'
   | 'saleSource'
   | 'versionType'
-  | 'versionLanguage'
-  | 'marketplace';
+  | 'versionLanguage';
 
 export const FILTER_DIMS: { key: DimKey; placeholder: string }[] = [
   { key: 'bookTitle', placeholder: 'Book title' },
   { key: 'saleSource', placeholder: 'Sale source' },
   { key: 'versionType', placeholder: 'Version type' },
   { key: 'versionLanguage', placeholder: 'Language' },
-  { key: 'marketplace', placeholder: 'Marketplace' },
 ];
 
 export type Granularity = 'day' | 'week' | 'month';
@@ -96,4 +91,25 @@ export function bucketLabel(key: string, granularity: Granularity): string {
     });
   }
   return isoToShortLabel(key); // day and week both display as "Mon D"
+}
+
+// Fixed hues chosen to be far apart from each other. Tremor color names (all safelisted in
+// tailwind.config.ts); the hex is for hand-drawn swatches. Order matters: sources are assigned
+// by their alphabetical position, so a source keeps its color when filters change.
+export const SOURCE_PALETTE: { tremor: string; hex: string }[] = [
+  { tremor: 'blue', hex: '#3b82f6' },
+  { tremor: 'orange', hex: '#f97316' },
+  { tremor: 'emerald', hex: '#10b981' },
+  { tremor: 'violet', hex: '#8b5cf6' },
+  { tremor: 'rose', hex: '#f43f5e' },
+  { tremor: 'cyan', hex: '#06b6d4' },
+  { tremor: 'yellow', hex: '#eab308' },
+  { tremor: 'slate', hex: '#64748b' },
+  { tremor: 'lime', hex: '#84cc16' },
+  { tremor: 'pink', hex: '#ec4899' },
+];
+
+export function colorForSource(allSources: string[], source: string) {
+  const i = Math.max(0, allSources.indexOf(source));
+  return SOURCE_PALETTE[i % SOURCE_PALETTE.length];
 }

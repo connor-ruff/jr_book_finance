@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
 
 export default function SalesPage() {
-  redirect('/sales/total-royalty');
+  redirect('/sales/sale-source');
 }

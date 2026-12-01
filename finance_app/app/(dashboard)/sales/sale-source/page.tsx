@@ -6,8 +6,6 @@ import {
   BarChart,
   Button,
   Card,
-  DateRangePicker,
-  type DateRangePickerValue,
   DonutChart,
   LineChart,
   Metric,
@@ -18,27 +16,23 @@ import {
 } from '@tremor/react';
 import {
   FILTER_DIMS,
+  colorForSource,
   type DimKey,
   type Granularity,
   bucketLabel,
-  defaultFromDate,
   fetchDailySales,
   fmtUSD,
-  startOfToday,
   toBucketKey,
   toLocalIsoDate,
 } from '../_shared';
+import { DateFilter, defaultRange } from '../_date-filter';
 import { GranularityToggle } from '../_granularity-toggle';
 
 export default function SaleSourcePage() {
-  const [dateRange, setDateRange] = useState<DateRangePickerValue>({
-    from: defaultFromDate(),
-    to: startOfToday(),
-  });
+  const [dateRange, setDateRange] = useState(defaultRange);
   const [granularity, setGranularity] = useState<Granularity>('week');
 
-  const from = dateRange.from ?? defaultFromDate();
-  const to = dateRange.to ?? startOfToday();
+  const { from, to } = dateRange;
 
   const { data, isLoading, isFetching, error } = useQuery({
     queryKey: ['daily-sales', toLocalIsoDate(from), toLocalIsoDate(to)],
@@ -52,7 +46,6 @@ export default function SaleSourcePage() {
     saleSource: [],
     versionType: [],
     versionLanguage: [],
-    marketplace: [],
   });
 
   const options = useMemo(
@@ -83,7 +76,6 @@ export default function SaleSourcePage() {
       saleSource: [],
       versionType: [],
       versionLanguage: [],
-      marketplace: [],
     });
 
   const totals = useMemo(() => {
@@ -99,6 +91,14 @@ export default function SaleSourcePage() {
   }, [rows]);
 
   const sources = useMemo(() => totals.list.map((t) => t.source), [totals]);
+
+  // Color is keyed to a source's alphabetical position in the full (unfiltered) data,
+  // so it doesn't change when filters or the sort order change.
+  const sourceColor = useMemo(() => {
+    const all = Array.from(new Set(allRows.map((r) => r.saleSource))).sort();
+    return (source: string) => colorForSource(all, source);
+  }, [allRows]);
+  const colors = useMemo(() => sources.map((s) => sourceColor(s).tremor), [sources, sourceColor]);
 
   const series = useMemo(() => {
     const byBucket = new Map<string, Record<string, number>>();
@@ -131,13 +131,15 @@ export default function SaleSourcePage() {
             {isFetching ? ' · refreshing…' : isLoading ? ' · loading…' : ''}
           </Text>
         </div>
-        <DateRangePicker
-          value={dateRange}
-          onValueChange={setDateRange}
-          enableSelect={false}
-          className="max-w-sm"
-        />
       </header>
+
+      <Card>
+        <DateFilter
+          from={from}
+          to={to}
+          onChange={(f, t) => setDateRange({ from: f, to: t })}
+        />
+      </Card>
 
       {error ? (
         <Card className="border-red-200">
@@ -152,7 +154,7 @@ export default function SaleSourcePage() {
             Clear ({activeFilterCount})
           </Button>
         </div>
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
           {FILTER_DIMS.map(({ key, placeholder }) => (
             <MultiSelect
               key={key}
@@ -170,19 +172,34 @@ export default function SaleSourcePage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <Text>Total</Text>
-          <Metric>{fmtUSD(totals.total)}</Metric>
-        </Card>
-        {totals.list.map((t) => (
-          <Card key={t.source}>
-            <Text>{t.source}</Text>
-            <Metric>{fmtUSD(t.revenue)}</Metric>
-            <Text className="mt-1 text-xs">{pct(t.revenue)} of total</Text>
-          </Card>
-        ))}
-      </div>
+      <Card>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <Text>Total revenue</Text>
+            <Metric>{fmtUSD(totals.total)}</Metric>
+          </div>
+          <Text className="text-xs">{totals.list.length} sources</Text>
+        </div>
+        <ul className="mt-4 grid grid-cols-1 gap-x-8 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-4">
+          {totals.list.map((t) => (
+            <li key={t.source} className="flex items-center gap-2 text-sm">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                style={{ backgroundColor: sourceColor(t.source).hex }}
+              />
+              <span className="truncate text-slate-600" title={t.source}>
+                {t.source}
+              </span>
+              <span className="ml-auto font-medium tabular-nums text-slate-900">
+                {fmtUSD(t.revenue)}
+              </span>
+              <span className="w-12 text-right text-xs tabular-nums text-slate-400">
+                {pct(t.revenue)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card>
@@ -192,6 +209,7 @@ export default function SaleSourcePage() {
             data={totals.list}
             index="source"
             category="revenue"
+            colors={totals.list.map((t) => sourceColor(t.source).tremor)}
             valueFormatter={fmtUSD}
             showAnimation
             noDataText="No sales in this range"
@@ -207,6 +225,7 @@ export default function SaleSourcePage() {
             data={series}
             index="date"
             categories={sources}
+            colors={colors}
             valueFormatter={fmtUSD}
             stack
             showLegend
@@ -224,6 +243,7 @@ export default function SaleSourcePage() {
           data={series}
           index="date"
           categories={sources}
+          colors={colors}
           valueFormatter={fmtUSD}
           showLegend
           showAnimation
