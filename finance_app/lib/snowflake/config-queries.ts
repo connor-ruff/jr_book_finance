@@ -158,11 +158,14 @@ function toIso(v: unknown): string | null {
 
 export async function getConfigRefreshDashboard(): Promise<ConfigRefreshStatus[]> {
   const rows = await execute<Record<string, unknown>>(
-    `SELECT SOURCE, LATEST_DATA_AVAILABLE, LATEST_LOAD_TIMESTAMP, URL
-     FROM CONFIG.REFRESH_DASHBOARD`,
+    `SELECT SOURCE, SUB_SOURCE, TYPE, LATEST_DATA_AVAILABLE, LATEST_LOAD_TIMESTAMP, URL
+     FROM CONFIG.REFRESH_DASHBOARD
+     ORDER BY SOURCE, SUB_SOURCE`,
   );
   return rows.map((r) => ({
     source: toStr(r.SOURCE),
+    subSource: r.SUB_SOURCE == null ? null : toStr(r.SUB_SOURCE),
+    type: toStr(r.TYPE),
     latestDataAvailable: toIso(r.LATEST_DATA_AVAILABLE)?.slice(0, 10) ?? null,
     latestLoadTimestamp: toIso(r.LATEST_LOAD_TIMESTAMP),
     url: r.URL == null ? null : toStr(r.URL),

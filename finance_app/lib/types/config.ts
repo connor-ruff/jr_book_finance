@@ -74,6 +74,8 @@ export type ConfigSummary = {
 
 export type ConfigRefreshStatus = {
   source: string;
+  subSource: string | null;
+  type: string;
   latestDataAvailable: string | null;
   latestLoadTimestamp: string | null;
   url: string | null;
