@@ -133,13 +133,14 @@ function BookVersionsTable({ rows }: { rows: ConfigBookVersion[] }) {
   return (
     <TableCard
       title="Book Versions"
-      subtitle="CONFIG.BOOK_VERSIONS — ASIN/ISBN identifiers per edition and language"
+      subtitle="CONFIG.BOOK_VERSIONS — identifiers per source, edition and language"
       rowCount={rows.length}
     >
       <thead>
         <tr>
           <Th>SID</Th>
           <Th>Book</Th>
+          <Th>Source</Th>
           <Th>ID Type</Th>
           <Th>Unique ID</Th>
           <Th>Format</Th>
@@ -152,6 +153,7 @@ function BookVersionsTable({ rows }: { rows: ConfigBookVersion[] }) {
           <tr key={r.bookVersionSid} className="hover:bg-slate-50">
             <Td mono>{r.bookVersionSid}</Td>
             <Td>{r.bookTitle}</Td>
+            <Td>{r.bookVersionSource}</Td>
             <Td>
               <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
                 {r.bookVersionUniqueIdType}

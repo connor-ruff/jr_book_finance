@@ -11,6 +11,7 @@ export type ConfigBookVersion = {
   bookSid: number;
   bookTitle: string;
   bookVersionUniqueId: string;
+  bookVersionSource: string;
   bookVersionUniqueIdType: string;
   versionTitle: string;
   versionType: string;

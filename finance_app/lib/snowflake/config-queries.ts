@@ -41,15 +41,16 @@ export async function getConfigBooks(): Promise<ConfigBook[]> {
 export async function getConfigBookVersions(): Promise<ConfigBookVersion[]> {
   const rows = await execute<Record<string, unknown>>(
     `SELECT BOOK_VERSION_SID, BOOK_SID, BOOK_TITLE, BOOK_VERSION_UNIQUE_ID,
-            BOOK_VERSION_UNIQUE_ID_TYPE, VERSION_TITLE, VERSION_TYPE, VERSION_LANGUAGE
+            BOOK_VERSION_SOURCE, BOOK_VERSION_UNIQUE_ID_TYPE, VERSION_TITLE, VERSION_TYPE, VERSION_LANGUAGE
      FROM CONFIG.BOOK_VERSIONS
-     ORDER BY BOOK_SID, BOOK_VERSION_UNIQUE_ID_TYPE, BOOK_VERSION_UNIQUE_ID`,
+     ORDER BY BOOK_SID, BOOK_VERSION_SOURCE, BOOK_VERSION_UNIQUE_ID`,
   );
   return rows.map((r) => ({
     bookVersionSid: toNum(r.BOOK_VERSION_SID),
     bookSid: toNum(r.BOOK_SID),
     bookTitle: toStr(r.BOOK_TITLE),
     bookVersionUniqueId: toStr(r.BOOK_VERSION_UNIQUE_ID),
+    bookVersionSource: toStr(r.BOOK_VERSION_SOURCE),
     bookVersionUniqueIdType: toStr(r.BOOK_VERSION_UNIQUE_ID_TYPE),
     versionTitle: toStr(r.VERSION_TITLE),
     versionType: toStr(r.VERSION_TYPE),
